@@ -2,7 +2,10 @@
 SCRIPT TO CREATE DATABASE FROM GOOGLE FOLDER
 
 
-Google Drive to Profiles DatabaseA powerful Python tool that automatically builds a SQLite database of profiles from photos and videos stored in Google Drive, with face recognition, metadata parsing, and manual review/merge capabilities.Perfect for managing escort/agency profiles, talent databases, or any photo-based catalog. FeaturesGoogle Drive Integration — Automatically scans and downloads images/videos from a folder
+Google Drive to Profiles DatabaseA powerful Python tool that automatically builds a SQLite database of profiles from photos and videos stored in Google Drive, with face recognition, metadata parsing, and manual review/merge capabilities.
+
+Perfect for managing escort/agency profiles, talent databases, or any photo-based catalog. 
+FeaturesGoogle Drive Integration — Automatically scans and downloads images/videos from a folder
 Smart Filename Parsing — Extracts name, age, rate, availability from filenames
 CSV Metadata Import — Bulk import detailed information
 Face Detection & Recognition — Automatically groups photos of the same person using DeepFace

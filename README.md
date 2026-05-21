@@ -1,102 +1,57 @@
-# DATA_ENG_PHOTS_2_DB
-SCRIPT TO CREATE DATABASE FROM GOOGLE FOLDER
+# Profile Manager with Face Recognition
 
+This tool automatically builds a SQLite database of profiles from photos and videos stored locally or in Google Drive. It features face recognition, metadata parsing, and a Streamlit dashboard for management.
 
-Google Drive to Profiles DatabaseA powerful Python tool that automatically builds a SQLite database of profiles from photos and videos stored in Google Drive, with face recognition, metadata parsing, and manual review/merge capabilities.
+## Features
 
-Perfect for managing escort/agency profiles, talent databases, or any photo-based catalog. 
-FeaturesGoogle Drive Integration — Automatically scans and downloads images/videos from a folder
-Smart Filename Parsing — Extracts name, age, rate, availability from filenames
-CSV Metadata Import — Bulk import detailed information
-Face Detection & Recognition — Automatically groups photos of the same person using DeepFace
-Multi-Media Support — Up to 5+ photos + videos per profile
-Thumbnail Generation — Stores optimized thumbnails
-Interactive Review & Merge — Manual deduplication and data cleaning
-SQLite Database — Portable and easy to query
+- **Multi-Source Ingestion**: Scan a local `photos` folder or a Google Drive folder.
+- **Smart Filename Parsing**: Extracts name, age, rate, and availability from filenames (e.g., `Ada_24_1500_Available.jpg`).
+- **Face Recognition**: Automatically groups photos of the same person using DeepFace (ArcFace).
+- **Streamlit Dashboard**: Browse profiles, view media galleries, edit details, and merge/delete profiles.
+- **CSV Metadata Import**: Bulk import detailed info via `metadata.csv`.
+- **Portable**: Uses SQLite for data storage.
 
- RequirementsPython Packagesbash
+## Setup & Usage
 
-pip install google-api-python-client google-auth-oauthlib google-auth-httplib2 \
-            pillow deepface opencv-python numpy
+### 1. Install Dependencies
+```bash
+pip install -r requirements.txt
+```
 
-Google SetupGo to Google Cloud Console
-Create a new project
-Enable Google Drive API
-Create OAuth 2.0 Client ID (Desktop Application)
-Download the credentials file as credentials.json
+### 2. Prepare Your Data
+- **Local**: Create a folder named `photos/` and put your images and videos there.
+- **Google Drive (Optional)**:
+  - Place `credentials.json` from Google Cloud in the root folder.
+  - Edit `drive_to_db.py` and set `FOLDER_ID`.
+- **Metadata (Optional)**: Create `metadata.csv` with columns: `name,age,hourly_rate,availability,additional_info`.
 
- Setup & Usage1. Clone / Create Project Folderbash
-
-mkdir drive-profiles-db && cd drive-profiles-db
-
-2. Add FilesPlace these files in the folder:drive_to_db.py (main script)
-credentials.json (from Google Cloud)
-metadata.csv (optional but recommended)
-
-3. ConfigureEdit the top of drive_to_db.py:python
-
-DATABASE = "profiles.db"
-FOLDER_ID = "1aBcD3eFgHiJkLmNoPqRsTuVwXyZ"   # ← Replace with your Google Drive Folder ID
-
-How to get Folder ID: Open the folder in browser → copy the long string in the URL.4. Create metadata.csv (Recommended)csv
-
-name,age,hourly_rate,availability,additional_info
-Ada,24,1500,Available,Speaks English & French, very friendly
-Sophia,22,1200,Available,College student, weekends only
-Bella,29,2000,Busy,Only evening appointments
-
-5. Run the Scriptbash
-
+### 3. Run Ingestion
+Process your files and build the database:
+```bash
 python drive_to_db.py
+```
+*Note: The first run might take a few minutes as it downloads face recognition models (~300MB).*
 
-First run will open a browser for Google authentication (one-time). Workflow SummaryAutomatic ProcessingDownloads all images & videos
-Parses filenames
-Detects faces and groups same persons
-Imports data from metadata.csv
+### 4. Launch Dashboard
+Run the web-based manager:
+```bash
+streamlit run app.py
+```
 
-Review & Merge ModeShows all created profiles
-Options:M → Merge two profiles
-U → Update name, age, rate, availability
-D → Delete profile
-Q → Quit
+## Project Structure
 
- Project Structure
+- `drive_to_db.py`: The ingestion script (local & drive).
+- `app.py`: The Streamlit dashboard.
+- `requirements.txt`: Python dependencies.
+- `profiles.db`: The generated SQLite database.
+- `photos/`: (Create this) Local folder for media files.
 
-drive-profiles-db/
-├── drive_to_db.py              # Main script
-├── credentials.json            # Google API credentials
-├── metadata.csv                # Optional metadata
-├── profiles.db                 # Generated database
-├── token.pickle                # Google auth token (auto-generated)
-└── README.md
+## Filename Format
+For best results, name your files using the following format:
+`Name_Age_Rate_Availability.jpg`
+Example: `Bella_25_1000_Available.jpg`
 
- Database Schemaprofiles tableid, name, age, hourly_rate, availability, additional_info
-face_embedding (binary)
-
-media tableprofile_id, file_type (photo/video)
-full_file (BLOB), thumbnail (BLOB)
-file_name, sort_order
-
- TipsUse consistent filename format: Name_Age_Rate_Availability.jpgExample: Ada_24_1500_Available.jpg
-
-Put all photos of one person in the same Drive folder
-Run the review mode after first import to clean up duplicates
-You can re-run the script safely (it won't duplicate media)
-
- TroubleshootingIssue
-Solution
-credentials.json not found
-Place it in the same folder
-Authentication error
-Delete token.pickle and re-run
-Face detection fails
-Ensure good lighting in photos
-Slow processing
-First run downloads models (~300MB)
-
-Future Enhancements (Optional)Streamlit web dashboard
-Auto age & gender detection
-Export to JSON/Excel
-Profile search by face
-
-
+## Troubleshooting
+- **Missing `credentials.json`**: Only required if using Google Drive.
+- **Slow Face Detection**: Ensure images have clear lighting.
+- **DeepFace Errors**: Ensure all dependencies from `requirements.txt` are installed.
